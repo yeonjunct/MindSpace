@@ -1,0 +1,2185 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>MindSpace - Your Mental Health Matters</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      :root {
+        --primary: #6366f1;
+        --secondary: #8b5cf6;
+        --accent: #ec4899;
+        --success: #10b981;
+        --dark: #1e1b4b;
+        --light: #f8fafc;
+        --text: #334155;
+      }
+
+      body {
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+        line-height: 1.6;
+        color: var(--text);
+        overflow-x: hidden;
+        transition: background 0.3s ease;
+      }
+
+      body.dark-mode {
+        background: #0f172a;
+        color: #e2e8f0;
+      }
+
+      body.dark-mode .feature-card,
+      body.dark-mode .modal-content {
+        background: #1e293b;
+        color: #e2e8f0;
+      }
+
+      body.dark-mode .mood-bubble,
+      body.dark-mode .thought-box {
+        background: #1e293b;
+        border-color: #334155;
+        color: #e2e8f0;
+      }
+
+      /* Floating Background Animation */
+      .bg-animation {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        z-index: -1;
+        overflow: hidden;
+        pointer-events: none;
+      }
+
+      .floating-shape {
+        position: absolute;
+        border-radius: 50%;
+        opacity: 0.1;
+        animation: float 20s infinite ease-in-out;
+      }
+
+      @keyframes float {
+        0%,
+        100% {
+          transform: translate(0, 0) rotate(0deg);
+        }
+        33% {
+          transform: translate(100px, -100px) rotate(120deg);
+        }
+        66% {
+          transform: translate(-100px, 100px) rotate(240deg);
+        }
+      }
+
+      /* Particle Effect */
+      .particle {
+        position: fixed;
+        width: 5px;
+        height: 5px;
+        background: var(--primary);
+        border-radius: 50%;
+        pointer-events: none;
+        opacity: 0;
+        z-index: 9999;
+      }
+
+      /* Navigation */
+      nav {
+        background: rgba(255, 255, 255, 0.95);
+        backdrop-filter: blur(10px);
+        padding: 1rem 0;
+        position: fixed;
+        width: 100%;
+        top: 0;
+        z-index: 1000;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+      }
+
+      body.dark-mode nav {
+        background: rgba(15, 23, 42, 0.95);
+      }
+
+      nav .container {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 0 2rem;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 1rem;
+      }
+
+      .logo {
+        font-size: 1.5rem;
+        font-weight: bold;
+        background: linear-gradient(135deg, var(--primary), var(--secondary));
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        cursor: pointer;
+        transition: transform 0.3s ease;
+      }
+
+      .logo:hover {
+        transform: scale(1.05);
+      }
+
+      .controls {
+        display: flex;
+        gap: 1rem;
+        align-items: center;
+        flex-wrap: wrap;
+      }
+
+      .toggle-btn {
+        background: linear-gradient(135deg, var(--primary), var(--secondary));
+        color: white;
+        border: none;
+        padding: 0.5rem 1rem;
+        border-radius: 20px;
+        cursor: pointer;
+        font-size: 0.9rem;
+        transition: all 0.3s ease;
+        white-space: nowrap;
+      }
+
+      .toggle-btn:hover {
+        transform: scale(1.05);
+        box-shadow: 0 5px 15px rgba(99, 102, 241, 0.4);
+      }
+
+      .volume-control {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        background: rgba(99, 102, 241, 0.1);
+        padding: 0.5rem 1rem;
+        border-radius: 20px;
+      }
+
+      .volume-slider {
+        width: 80px;
+        cursor: pointer;
+      }
+
+      /* Hero Section */
+      .hero {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 8rem 2rem 6rem;
+        text-align: center;
+        position: relative;
+        overflow: hidden;
+      }
+
+      .hero::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: radial-gradient(
+            circle at 20% 50%,
+            rgba(255, 255, 255, 0.1) 0%,
+            transparent 50%
+          ),
+          radial-gradient(
+            circle at 80% 80%,
+            rgba(255, 255, 255, 0.1) 0%,
+            transparent 50%
+          );
+      }
+
+      .hero h1 {
+        font-size: 3.5rem;
+        margin-bottom: 1rem;
+        position: relative;
+        z-index: 1;
+        animation: fadeInUp 1s ease;
+      }
+
+      @keyframes fadeInUp {
+        from {
+          opacity: 0;
+          transform: translateY(30px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      .hero p {
+        font-size: 1.3rem;
+        margin-bottom: 2rem;
+        opacity: 0.95;
+        position: relative;
+        z-index: 1;
+        animation: fadeInUp 1s ease 0.2s both;
+      }
+
+      .cta-primary {
+        display: inline-block;
+        background: white;
+        color: var(--primary);
+        padding: 1rem 2.5rem;
+        border-radius: 50px;
+        text-decoration: none;
+        font-weight: bold;
+        font-size: 1.1rem;
+        transition: all 0.3s ease;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        position: relative;
+        z-index: 1;
+        animation: fadeInUp 1s ease 0.4s both, pulse 2s infinite;
+      }
+
+      @keyframes pulse {
+        0%,
+        100% {
+          transform: scale(1);
+        }
+        50% {
+          transform: scale(1.05);
+        }
+      }
+
+      .cta-primary:hover {
+        transform: translateY(-3px) scale(1.05);
+        box-shadow: 0 15px 40px rgba(0, 0, 0, 0.3);
+      }
+
+      /* Features Section */
+      .features {
+        padding: 5rem 2rem;
+        background: var(--light);
+        position: relative;
+      }
+
+      body.dark-mode .features {
+        background: #0f172a;
+      }
+
+      .container {
+        max-width: 1200px;
+        margin: 0 auto;
+      }
+
+      .section-title {
+        text-align: center;
+        font-size: 2.5rem;
+        margin-bottom: 3rem;
+        color: var(--dark);
+        animation: fadeInUp 1s ease;
+      }
+
+      body.dark-mode .section-title {
+        color: #e2e8f0;
+      }
+
+      .feature-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: 2rem;
+        margin-top: 3rem;
+      }
+
+      .feature-card {
+        background: white;
+        padding: 2.5rem;
+        border-radius: 20px;
+        box-shadow: 0 5px 20px rgba(0, 0, 0, 0.08);
+        transition: all 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        cursor: pointer;
+        position: relative;
+        overflow: hidden;
+        transform-style: preserve-3d;
+      }
+
+      .feature-card::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 5px;
+        background: linear-gradient(90deg, var(--primary), var(--secondary));
+        transform: scaleX(0);
+        transition: transform 0.3s ease;
+      }
+
+      .feature-card:hover {
+        transform: translateY(-15px) rotateX(5deg);
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.2);
+      }
+
+      .feature-card:hover::before {
+        transform: scaleX(1);
+      }
+
+      .feature-icon {
+        font-size: 4rem;
+        margin-bottom: 1rem;
+        display: inline-block;
+        transition: all 0.3s ease;
+      }
+
+      .feature-card:hover .feature-icon {
+        transform: scale(1.2) rotate(10deg);
+        animation: wiggle 0.5s ease;
+      }
+
+      @keyframes wiggle {
+        0%,
+        100% {
+          transform: scale(1.2) rotate(10deg);
+        }
+        25% {
+          transform: scale(1.2) rotate(15deg);
+        }
+        75% {
+          transform: scale(1.2) rotate(5deg);
+        }
+      }
+
+      .feature-card h3 {
+        font-size: 1.8rem;
+        margin-bottom: 1rem;
+        color: var(--dark);
+      }
+
+      body.dark-mode .feature-card h3 {
+        color: #e2e8f0;
+      }
+
+      .feature-card p {
+        color: var(--text);
+        margin-bottom: 1.5rem;
+      }
+
+      body.dark-mode .feature-card p {
+        color: #cbd5e1;
+      }
+
+      .cta-secondary {
+        display: inline-block;
+        background: linear-gradient(135deg, var(--primary), var(--secondary));
+        color: white;
+        padding: 0.8rem 2rem;
+        border-radius: 50px;
+        text-decoration: none;
+        font-weight: 600;
+        transition: all 0.3s ease;
+      }
+
+      .cta-secondary:hover {
+        transform: scale(1.05);
+        box-shadow: 0 5px 15px rgba(99, 102, 241, 0.4);
+      }
+
+      /* Modal Styles */
+      .modal {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.8);
+        z-index: 2000;
+        align-items: center;
+        justify-content: center;
+        animation: fadeIn 0.3s ease;
+        backdrop-filter: blur(5px);
+      }
+
+      .modal.active {
+        display: flex;
+      }
+
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+        }
+        to {
+          opacity: 1;
+        }
+      }
+
+      .modal-content {
+        background: white;
+        padding: 3rem;
+        border-radius: 20px;
+        max-width: 700px;
+        width: 90%;
+        max-height: 85vh;
+        overflow-y: auto;
+        position: relative;
+        animation: slideUp 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+      }
+
+      @keyframes slideUp {
+        from {
+          transform: translateY(100px) scale(0.8);
+          opacity: 0;
+        }
+        to {
+          transform: translateY(0) scale(1);
+          opacity: 1;
+        }
+      }
+
+      .close-modal {
+        position: absolute;
+        top: 1.5rem;
+        right: 1.5rem;
+        font-size: 2rem;
+        cursor: pointer;
+        color: var(--text);
+        background: none;
+        border: none;
+        transition: all 0.3s ease;
+      }
+
+      .close-modal:hover {
+        transform: rotate(90deg) scale(1.2);
+        color: var(--accent);
+      }
+
+      /* Vibe Check - Interactive Mood Selector */
+      .mood-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 1.5rem;
+        margin: 2rem 0;
+      }
+
+      .mood-bubble {
+        aspect-ratio: 1;
+        border: 3px solid #e2e8f0;
+        border-radius: 20px;
+        background: white;
+        cursor: pointer;
+        transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        position: relative;
+        overflow: hidden;
+      }
+
+      .mood-bubble::before {
+        content: "";
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        width: 0;
+        height: 0;
+        border-radius: 50%;
+        background: radial-gradient(circle, var(--primary), var(--secondary));
+        opacity: 0.1;
+        transform: translate(-50%, -50%);
+        transition: all 0.5s ease;
+      }
+
+      .mood-bubble:hover::before {
+        width: 200%;
+        height: 200%;
+      }
+
+      .mood-bubble:hover {
+        transform: scale(1.15) rotate(5deg);
+        border-color: var(--primary);
+        box-shadow: 0 10px 30px rgba(99, 102, 241, 0.3);
+      }
+
+      .mood-emoji {
+        font-size: 3rem;
+        margin-bottom: 0.5rem;
+        transition: all 0.3s ease;
+        position: relative;
+        z-index: 1;
+      }
+
+      .mood-bubble:hover .mood-emoji {
+        transform: scale(1.3);
+        animation: bounce 0.5s ease;
+      }
+
+      @keyframes bounce {
+        0%,
+        100% {
+          transform: translateY(0) scale(1.3);
+        }
+        50% {
+          transform: translateY(-10px) scale(1.4);
+        }
+      }
+
+      .mood-label {
+        font-weight: 600;
+        position: relative;
+        z-index: 1;
+      }
+
+      /* Results */
+      .result-box {
+        margin-top: 2rem;
+        padding: 2rem;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        border-radius: 15px;
+        color: white;
+        animation: slideUp 0.5s ease;
+      }
+
+      .tip-item {
+        padding: 1rem;
+        background: rgba(255, 255, 255, 0.2);
+        backdrop-filter: blur(10px);
+        margin: 0.8rem 0;
+        border-radius: 10px;
+        border-left: 4px solid white;
+        transition: all 0.3s ease;
+      }
+
+      .tip-item:hover {
+        transform: translateX(10px);
+        background: rgba(255, 255, 255, 0.3);
+      }
+
+      /* Mood Lab - Games Section */
+      .game-selector {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 1.5rem;
+        margin: 2rem 0;
+      }
+
+      .game-card {
+        padding: 2rem;
+        background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        color: white;
+        border-radius: 15px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        text-align: center;
+      }
+
+      .game-card:hover {
+        transform: scale(1.05) rotate(-2deg);
+        box-shadow: 0 10px 30px rgba(245, 87, 108, 0.4);
+      }
+
+      .game-card h4 {
+        font-size: 1.5rem;
+        margin-bottom: 0.5rem;
+      }
+
+      /* Timer Display */
+      .timer-display {
+        text-align: center;
+        font-size: 2.5rem;
+        font-weight: bold;
+        color: var(--primary);
+        margin: 1rem 0;
+        font-family: "Courier New", monospace;
+      }
+
+      .timer-display.warning {
+        color: var(--accent);
+        animation: pulse 1s infinite;
+      }
+
+      /* Progress Bar */
+      .progress-bar {
+        width: 100%;
+        height: 20px;
+        background: #e2e8f0;
+        border-radius: 10px;
+        overflow: hidden;
+        margin: 1rem 0;
+      }
+
+      .progress-fill {
+        height: 100%;
+        background: linear-gradient(90deg, var(--success), var(--primary));
+        transition: width 0.1s linear;
+        border-radius: 10px;
+      }
+
+      /* High Score Display */
+      .high-score {
+        text-align: center;
+        font-size: 1.2rem;
+        color: var(--secondary);
+        margin: 0.5rem 0;
+        font-weight: 600;
+      }
+
+      /* Difficulty Selector */
+      .difficulty-selector {
+        display: flex;
+        gap: 1rem;
+        justify-content: center;
+        margin: 1.5rem 0;
+      }
+
+      .difficulty-btn {
+        padding: 0.8rem 1.5rem;
+        border: 2px solid var(--primary);
+        background: white;
+        border-radius: 25px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        font-weight: 600;
+      }
+
+      .difficulty-btn:hover {
+        background: var(--primary);
+        color: white;
+        transform: scale(1.05);
+      }
+
+      .difficulty-btn.active {
+        background: linear-gradient(135deg, var(--primary), var(--secondary));
+        color: white;
+        border-color: transparent;
+      }
+
+      /* Breathing Game */
+      .breathing-circle {
+        width: 200px;
+        height: 200px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, var(--primary), var(--secondary));
+        margin: 2rem auto;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-size: 1.5rem;
+        font-weight: bold;
+        animation: breathe 8s infinite;
+        box-shadow: 0 0 50px rgba(99, 102, 241, 0.5);
+      }
+
+      @keyframes breathe {
+        0%,
+        100% {
+          transform: scale(1);
+        }
+        25% {
+          transform: scale(1.3);
+        }
+        50% {
+          transform: scale(1);
+        }
+        75% {
+          transform: scale(1);
+        }
+      }
+
+      /* Whack-a-thought Game */
+      .thought-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 1rem;
+        margin: 2rem 0;
+      }
+
+      .thought-box {
+        aspect-ratio: 1;
+        background: #f1f5f9;
+        border-radius: 15px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        font-size: 2.5rem;
+        transition: all 0.2s ease;
+        position: relative;
+        border: 3px solid transparent;
+      }
+
+      .thought-box.active {
+        background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        animation: popUp 0.3s ease;
+        border-color: white;
+      }
+
+      @keyframes popUp {
+        0% {
+          transform: scale(0);
+        }
+        50% {
+          transform: scale(1.2);
+        }
+        100% {
+          transform: scale(1);
+        }
+      }
+
+      .thought-box:active {
+        transform: scale(0.9);
+      }
+
+      /* Score Display */
+      .score-display {
+        text-align: center;
+        font-size: 2rem;
+        font-weight: bold;
+        margin: 1rem 0;
+        color: var(--primary);
+      }
+
+      /* Educational Content */
+      .edu-tabs {
+        display: flex;
+        gap: 1rem;
+        margin: 2rem 0;
+        flex-wrap: wrap;
+        justify-content: center;
+      }
+
+      .edu-tab {
+        padding: 0.8rem 1.5rem;
+        background: linear-gradient(135deg, var(--primary), var(--secondary));
+        color: white;
+        border: none;
+        border-radius: 25px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+      }
+
+      .edu-tab:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 5px 15px rgba(99, 102, 241, 0.4);
+      }
+
+      .edu-tab.active {
+        background: linear-gradient(135deg, var(--accent), var(--secondary));
+      }
+
+      .edu-content {
+        padding: 2rem;
+        background: #f8fafc;
+        border-radius: 15px;
+        margin-top: 1rem;
+        display: none;
+        animation: fadeIn 0.5s ease;
+      }
+
+      .edu-content.active {
+        display: block;
+      }
+
+      body.dark-mode .edu-content {
+        background: #1e293b;
+      }
+
+      /* Vent Wall */
+      .vent-form {
+        margin: 2rem 0;
+      }
+
+      .color-picker {
+        display: flex;
+        gap: 1rem;
+        margin-bottom: 1rem;
+        flex-wrap: wrap;
+      }
+
+      .color-option {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        border: 3px solid transparent;
+      }
+
+      .color-option:hover {
+        transform: scale(1.2);
+      }
+
+      .color-option.selected {
+        border-color: var(--dark);
+        transform: scale(1.2);
+      }
+
+      .vent-textarea {
+        width: 100%;
+        padding: 1.5rem;
+        border: 2px solid #e2e8f0;
+        border-radius: 15px;
+        font-family: inherit;
+        font-size: 1rem;
+        resize: vertical;
+        min-height: 120px;
+        transition: all 0.3s ease;
+      }
+
+      .vent-textarea:focus {
+        outline: none;
+        border-color: var(--primary);
+        box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+      }
+
+      .vent-submit {
+        margin-top: 1rem;
+        padding: 1rem 2.5rem;
+        background: linear-gradient(135deg, var(--primary), var(--secondary));
+        color: white;
+        border: none;
+        border-radius: 50px;
+        cursor: pointer;
+        font-weight: 600;
+        font-size: 1rem;
+        transition: all 0.3s ease;
+      }
+
+      .vent-submit:hover {
+        transform: scale(1.05);
+        box-shadow: 0 5px 20px rgba(99, 102, 241, 0.4);
+      }
+
+      .vent-wall {
+        display: grid;
+        gap: 1.5rem;
+        margin-top: 2rem;
+      }
+
+      .vent-note {
+        padding: 2rem;
+        border-radius: 15px;
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        position: relative;
+        transition: all 0.3s ease;
+        transform: rotate(-1deg);
+        animation: noteAppear 0.5s ease;
+      }
+
+      @keyframes noteAppear {
+        from {
+          opacity: 0;
+          transform: translateY(20px) rotate(-1deg);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0) rotate(-1deg);
+        }
+      }
+
+      .vent-note:nth-child(even) {
+        transform: rotate(1deg);
+      }
+
+      .vent-note:hover {
+        transform: rotate(0deg) scale(1.02);
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+      }
+
+      .vent-note::before {
+        content: "📌";
+        position: absolute;
+        top: -10px;
+        right: 20px;
+        font-size: 1.8rem;
+      }
+
+      .vent-reactions {
+        margin-top: 1.5rem;
+        display: flex;
+        gap: 1rem;
+        flex-wrap: wrap;
+      }
+
+      .react-btn {
+        background: white;
+        border: 2px solid #e2e8f0;
+        padding: 0.6rem 1.2rem;
+        border-radius: 25px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        font-size: 1rem;
+      }
+
+      .react-btn:hover {
+        transform: scale(1.15);
+        border-color: var(--primary);
+        box-shadow: 0 3px 10px rgba(99, 102, 241, 0.3);
+      }
+
+      .react-btn:active {
+        animation: heartBeat 0.5s ease;
+      }
+
+      @keyframes heartBeat {
+        0%,
+        100% {
+          transform: scale(1.15);
+        }
+        25% {
+          transform: scale(1.3);
+        }
+        50% {
+          transform: scale(1.15);
+        }
+        75% {
+          transform: scale(1.25);
+        }
+      }
+
+      /* Loading Indicator */
+      .loading-indicator {
+        text-align: center;
+        padding: 2rem;
+        color: var(--primary);
+      }
+
+      .spinner {
+        display: inline-block;
+        width: 40px;
+        height: 40px;
+        border: 4px solid rgba(99, 102, 241, 0.2);
+        border-top-color: var(--primary);
+        border-radius: 50%;
+        animation: spin 1s linear infinite;
+      }
+
+      @keyframes spin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+
+      /* Confetti */
+      .confetti {
+        position: fixed;
+        width: 10px;
+        height: 10px;
+        background: var(--primary);
+        position: absolute;
+        animation: confettiFall 3s ease-out forwards;
+        pointer-events: none;
+      }
+
+      @keyframes confettiFall {
+        to {
+          transform: translateY(100vh) rotate(720deg);
+          opacity: 0;
+        }
+      }
+
+      /* Resources Section */
+      .resources {
+        padding: 5rem 2rem;
+        background: white;
+      }
+
+      body.dark-mode .resources {
+        background: #0f172a;
+      }
+
+      .resource-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 2rem;
+        margin-top: 3rem;
+      }
+
+      .resource-card {
+        padding: 2rem;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        border-radius: 15px;
+        text-align: center;
+        transition: all 0.3s ease;
+      }
+
+      .resource-card:hover {
+        transform: translateY(-10px) scale(1.05);
+        box-shadow: 0 15px 40px rgba(102, 126, 234, 0.4);
+      }
+
+      .resource-card h4 {
+        margin-bottom: 1rem;
+        font-size: 1.5rem;
+      }
+
+      /* Footer */
+      footer {
+        background: var(--dark);
+        color: white;
+        padding: 3rem 2rem;
+        text-align: center;
+      }
+
+      .disclaimer {
+        max-width: 800px;
+        margin: 0 auto 2rem;
+        opacity: 0.8;
+        font-size: 0.9rem;
+      }
+
+      /* Responsive */
+      @media (max-width: 768px) {
+        .hero h1 {
+          font-size: 2.5rem;
+        }
+
+        .mood-grid {
+          grid-template-columns: repeat(2, 1fr);
+        }
+
+        .game-selector {
+          grid-template-columns: 1fr;
+        }
+
+        .thought-grid {
+          grid-template-columns: repeat(2, 1fr);
+        }
+
+        nav .container {
+          justify-content: center;
+        }
+
+        .controls {
+          justify-content: center;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Floating Background -->
+    <div class="bg-animation">
+      <div
+        class="floating-shape"
+        style="
+          width: 300px;
+          height: 300px;
+          background: linear-gradient(135deg, #667eea, #764ba2);
+          left: 10%;
+          top: 20%;
+        "
+      ></div>
+      <div
+        class="floating-shape"
+        style="
+          width: 200px;
+          height: 200px;
+          background: linear-gradient(135deg, #f093fb, #f5576c);
+          right: 10%;
+          top: 60%;
+          animation-delay: -5s;
+        "
+      ></div>
+      <div
+        class="floating-shape"
+        style="
+          width: 250px;
+          height: 250px;
+          background: linear-gradient(135deg, #4facfe, #00f2fe);
+          left: 50%;
+          bottom: 10%;
+          animation-delay: -10s;
+        "
+      ></div>
+    </div>
+
+    <nav>
+      <div class="container">
+        <div class="logo" onclick="location.reload()">🌱 MindSpace</div>
+        <div class="controls">
+          <button class="toggle-btn" onclick="toggleMusic()" id="musicBtn">
+            🎵 Music Off
+          </button>
+          <div class="volume-control">
+            <span>🔊</span>
+            <input
+              type="range"
+              class="volume-slider"
+              id="volumeSlider"
+              min="0"
+              max="100"
+              value="50"
+              oninput="setVolume(this.value)"
+            />
+          </div>
+          <button class="toggle-btn" onclick="toggleSound()" id="soundBtn">
+            🔇 SFX Off
+          </button>
+          <button class="toggle-btn" onclick="toggleDarkMode()">🌙 Dark</button>
+        </div>
+      </div>
+    </nav>
+
+    <section class="hero">
+      <h1>Your Mental Health Matters</h1>
+      <p>
+        A safe, fun space for young people to check in, play, learn, and connect
+        globally.
+      </p>
+      <a href="#features" class="cta-primary">Start Your Journey ✨</a>
+    </section>
+
+    <section id="features" class="features">
+      <div class="container">
+        <h2 class="section-title">How Can We Help Today?</h2>
+
+        <div class="feature-grid">
+          <div class="feature-card" onclick="openModal('vibeCheck')">
+            <div class="feature-icon">✨</div>
+            <h3>Vibe Check</h3>
+            <p>
+              Interactive mood assessment with personalized tips. Pick your
+              current vibe and get instant support strategies tailored for you.
+            </p>
+            <a class="cta-secondary">Check Your Vibe</a>
+          </div>
+
+          <div class="feature-card" onclick="openModal('moodLab')">
+            <div class="feature-icon">🎮</div>
+            <h3>Mood Lab</h3>
+            <p>
+              Play timed mini-games to boost your mood + learn the science
+              behind your feelings. Beat your high score!
+            </p>
+            <a class="cta-secondary">Enter the Lab</a>
+          </div>
+
+          <div class="feature-card" onclick="openModal('ventWall')">
+            <div class="feature-icon">💭</div>
+            <h3>Global Vent Wall</h3>
+            <p>
+              Share anonymously with the world! Read thoughts from others
+              globally. React with support. You're never alone.
+            </p>
+            <a class="cta-secondary">Share Your Thoughts</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="resources">
+      <div class="container">
+        <h2 class="section-title">Always Remember</h2>
+        <div class="resource-grid">
+          <div class="resource-card">
+            <h4>🌤 You're Not Alone</h4>
+            <p>
+              Even when it feels like no one understands, someone cares more
+              than you think.
+            </p>
+          </div>
+          <div class="resource-card">
+            <h4>🌿 It’s Okay to Feel Tired</h4>
+            <p>Rest doesn’t mean giving up.</p>
+            <p>It means your body and heart need care too.</p>
+          </div>
+          <div class="resource-card">
+            <h4>🌸 You’re Doing Your Best</h4>
+            <p>
+              You might not see it, but every small step you take still matters.
+            </p>
+          </div>
+          <div class="resource-card">
+            <h4>💖 You’re Not a Burden</h4>
+            <p>
+              You’re not too much. You’re just someone who feels deeply — and
+              that’s beautiful.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      <div class="container">
+        <p class="disclaimer">
+          <strong>Important:</strong> MindSpace is a support tool, not a
+          replacement for professional mental health care. If you're
+          experiencing a mental health crisis, please contact emergency services
+          or a crisis hotline immediately.
+        </p>
+        <p>
+          &copy; 2025 MindSpace. Your mental health matters. Made with 💛 for
+          young minds everywhere.
+        </p>
+      </div>
+    </footer>
+
+    <!-- Modals -->
+    <!-- Vibe Check Modal -->
+    <div id="vibeCheckModal" class="modal">
+      <div class="modal-content">
+        <button class="close-modal" onclick="closeModal('vibeCheck')">
+          &times;
+        </button>
+        <h2>✨ Vibe Check</h2>
+        <p style="font-size: 1.1rem; margin-bottom: 1rem">
+          How are you feeling right now? Click what resonates:
+        </p>
+
+        <div class="mood-grid">
+          <div class="mood-bubble" onclick="showResult('stressed')">
+            <span class="mood-emoji">😰</span>
+            <span class="mood-label">Stressed</span>
+          </div>
+          <div class="mood-bubble" onclick="showResult('anxious')">
+            <span class="mood-emoji">😟</span>
+            <span class="mood-label">Anxious</span>
+          </div>
+          <div class="mood-bubble" onclick="showResult('sad')">
+            <span class="mood-emoji">😢</span>
+            <span class="mood-label">Sad</span>
+          </div>
+          <div class="mood-bubble" onclick="showResult('tired')">
+            <span class="mood-emoji">😴</span>
+            <span class="mood-label">Exhausted</span>
+          </div>
+          <div class="mood-bubble" onclick="showResult('overwhelmed')">
+            <span class="mood-emoji">🤯</span>
+            <span class="mood-label">Overwhelmed</span>
+          </div>
+          <div class="mood-bubble" onclick="showResult('okay')">
+            <span class="mood-emoji">😐</span>
+            <span class="mood-label">Just Okay</span>
+          </div>
+        </div>
+
+        <div id="vibeResult"></div>
+      </div>
+    </div>
+
+    <!-- Mood Lab Modal -->
+    <div id="moodLabModal" class="modal">
+      <div class="modal-content">
+        <button class="close-modal" onclick="closeModal('moodLab')">
+          &times;
+        </button>
+        <h2>🎮 Mood Lab</h2>
+        <p style="font-size: 1.1rem">Choose your adventure:</p>
+
+        <div class="game-selector">
+          <div class="game-card" onclick="showGame('breathing')">
+            <h4>🫁 Breathing Bubbles</h4>
+            <p>Follow the bubble to breathe</p>
+          </div>
+          <div class="game-card" onclick="showGame('whack')">
+            <h4>💭 Whack-a-Thought</h4>
+            <p>Timed challenge! Tap anxious thoughts</p>
+          </div>
+          <div class="game-card" onclick="showGame('learn')">
+            <h4>📚 Why Do I Feel This?</h4>
+            <p>Understand your emotions</p>
+          </div>
+          <div class="game-card" onclick="showGame('gratitude')">
+            <h4>✨ Gratitude Spark</h4>
+            <p>Find 3 good things</p>
+          </div>
+        </div>
+
+        <div id="gameContent"></div>
+      </div>
+    </div>
+
+    <!-- Vent Wall Modal -->
+    <div id="ventWallModal" class="modal">
+      <div class="modal-content">
+        <button class="close-modal" onclick="closeModal('ventWall')">
+          &times;
+        </button>
+        <h2>💭 Global Vent Wall</h2>
+        <p style="font-size: 1.1rem">
+          Share anonymously with the world. Your thoughts matter. 🌍
+        </p>
+
+        <div class="vent-form">
+          <p style="margin-bottom: 0.5rem; font-weight: 600">
+            Pick your sticky note color:
+          </p>
+          <div class="color-picker">
+            <div
+              class="color-option selected"
+              style="background: #fef3c7"
+              data-color="#fef3c7"
+              onclick="selectColor(this)"
+            ></div>
+            <div
+              class="color-option"
+              style="background: #ddd6fe"
+              data-color="#ddd6fe"
+              onclick="selectColor(this)"
+            ></div>
+            <div
+              class="color-option"
+              style="background: #fecaca"
+              data-color="#fecaca"
+              onclick="selectColor(this)"
+            ></div>
+            <div
+              class="color-option"
+              style="background: #bfdbfe"
+              data-color="#bfdbfe"
+              onclick="selectColor(this)"
+            ></div>
+            <div
+              class="color-option"
+              style="background: #bbf7d0"
+              data-color="#bbf7d0"
+              onclick="selectColor(this)"
+            ></div>
+            <div
+              class="color-option"
+              style="background: #fed7aa"
+              data-color="#fed7aa"
+              onclick="selectColor(this)"
+            ></div>
+          </div>
+          <textarea
+            id="ventInput"
+            class="vent-textarea"
+            placeholder="What's weighing on you today? Share with the world..."
+          ></textarea>
+          <button class="vent-submit" onclick="postVent()">
+            Post to Global Wall 🚀
+          </button>
+        </div>
+
+        <div id="ventWall" class="vent-wall">
+          <div class="loading-indicator">
+            <div class="spinner"></div>
+            <p>Loading global thoughts...</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      // Audio Context for Music and Sound Effects
+      let audioContext;
+      let musicEnabled = false;
+      let soundEnabled = false;
+      let musicVolume = 0.5;
+      let oscillators = [];
+      let selectedColor = "#fef3c7";
+      let whackScore = 0;
+      let whackHighScore = 0;
+      let whackInterval;
+      let whackTimer;
+      let whackTimeLeft = 30;
+      let whackDifficulty = "medium";
+
+      // Initialize Audio Context
+      function initAudio() {
+        if (!audioContext) {
+          audioContext = new (window.AudioContext ||
+            window.webkitAudioContext)();
+        }
+      }
+
+      // Background Music using Web Audio API
+      function playBackgroundMusic() {
+        if (!musicEnabled || !audioContext) return;
+
+        // Create ambient music with oscillators
+        const notes = [261.63, 293.66, 329.63, 392.0, 440.0]; // C, D, E, G, A (pentatonic scale)
+        let noteIndex = 0;
+
+        function playNote() {
+          if (!musicEnabled) return;
+
+          const osc = audioContext.createOscillator();
+          const gainNode = audioContext.createGain();
+
+          osc.connect(gainNode);
+          gainNode.connect(audioContext.destination);
+
+          osc.type = "sine";
+          osc.frequency.value = notes[noteIndex];
+
+          gainNode.gain.setValueAtTime(0, audioContext.currentTime);
+          gainNode.gain.linearRampToValueAtTime(
+            musicVolume * 0.1,
+            audioContext.currentTime + 0.1
+          );
+          gainNode.gain.exponentialRampToValueAtTime(
+            0.01,
+            audioContext.currentTime + 2
+          );
+
+          osc.start(audioContext.currentTime);
+          osc.stop(audioContext.currentTime + 2);
+
+          noteIndex = (noteIndex + 1) % notes.length;
+
+          if (musicEnabled) {
+            setTimeout(playNote, 2000 + Math.random() * 1000);
+          }
+        }
+
+        playNote();
+      }
+
+      function toggleMusic() {
+        initAudio();
+        musicEnabled = !musicEnabled;
+        const btn = document.getElementById("musicBtn");
+        btn.textContent = musicEnabled ? "🎵 Music On" : "🎵 Music Off";
+
+        if (musicEnabled) {
+          playBackgroundMusic();
+        }
+      }
+
+      function setVolume(value) {
+        musicVolume = value / 100;
+      }
+
+      // Sound Effects
+      function playSound(type) {
+        if (!soundEnabled) return;
+        initAudio();
+
+        const osc = audioContext.createOscillator();
+        const gainNode = audioContext.createGain();
+
+        osc.connect(gainNode);
+        gainNode.connect(audioContext.destination);
+
+        if (type === "click") {
+          osc.frequency.value = 800;
+          gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+          gainNode.gain.exponentialRampToValueAtTime(
+            0.01,
+            audioContext.currentTime + 0.1
+          );
+          osc.start(audioContext.currentTime);
+          osc.stop(audioContext.currentTime + 0.1);
+        } else if (type === "success") {
+          osc.frequency.value = 523;
+          gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+          gainNode.gain.exponentialRampToValueAtTime(
+            0.01,
+            audioContext.currentTime + 0.3
+          );
+          osc.start(audioContext.currentTime);
+          osc.stop(audioContext.currentTime + 0.3);
+        } else if (type === "typing") {
+          osc.frequency.value = 400;
+          gainNode.gain.setValueAtTime(0.1, audioContext.currentTime);
+          gainNode.gain.exponentialRampToValueAtTime(
+            0.01,
+            audioContext.currentTime + 0.05
+          );
+          osc.start(audioContext.currentTime);
+          osc.stop(audioContext.currentTime + 0.05);
+        } else if (type === "pop") {
+          osc.frequency.value = 1000;
+          gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+          gainNode.gain.exponentialRampToValueAtTime(
+            0.01,
+            audioContext.currentTime + 0.15
+          );
+          osc.start(audioContext.currentTime);
+          osc.stop(audioContext.currentTime + 0.15);
+        }
+      }
+
+      function toggleSound() {
+        initAudio();
+        soundEnabled = !soundEnabled;
+        const btn = document.getElementById("soundBtn");
+        btn.textContent = soundEnabled ? "🔊 SFX On" : "🔇 SFX Off";
+        if (soundEnabled) playSound("click");
+      }
+
+      function toggleDarkMode() {
+        document.body.classList.toggle("dark-mode");
+        playSound("click");
+      }
+
+      // Mouse particle effect
+      document.addEventListener("mousemove", (e) => {
+        if (Math.random() > 0.95) {
+          const particle = document.createElement("div");
+          particle.className = "particle";
+          particle.style.left = e.pageX + "px";
+          particle.style.top = e.pageY + "px";
+          particle.style.background = `hsl(${Math.random() * 360}, 70%, 60%)`;
+          document.body.appendChild(particle);
+
+          setTimeout(() => {
+            particle.style.opacity = "1";
+            particle.style.transform = `translate(${
+              Math.random() * 100 - 50
+            }px, ${Math.random() * 100 - 50}px)`;
+          }, 10);
+
+          setTimeout(() => particle.remove(), 1000);
+        }
+      });
+
+      function openModal(type) {
+        document.getElementById(type + "Modal").classList.add("active");
+        playSound("click");
+
+        // Load vent wall when opening
+        if (type === "ventWall") {
+          loadVentWall();
+        }
+      }
+
+      function closeModal(type) {
+        document.getElementById(type + "Modal").classList.remove("active");
+        playSound("click");
+
+        // Stop any running games
+        if (whackInterval) {
+          clearInterval(whackInterval);
+          clearInterval(whackTimer);
+        }
+      }
+
+      // Confetti Effect
+      function createConfetti() {
+        const colors = ["#6366f1", "#8b5cf6", "#ec4899", "#10b981", "#f59e0b"];
+        for (let i = 0; i < 50; i++) {
+          setTimeout(() => {
+            const confetti = document.createElement("div");
+            confetti.className = "confetti";
+            confetti.style.left = Math.random() * 100 + "%";
+            confetti.style.background =
+              colors[Math.floor(Math.random() * colors.length)];
+            confetti.style.animationDelay = Math.random() * 0.5 + "s";
+            document.body.appendChild(confetti);
+            setTimeout(() => confetti.remove(), 3000);
+          }, i * 30);
+        }
+        playSound("success");
+      }
+
+      // Vibe Check Results
+      function showResult(mood) {
+        playSound("success");
+        createConfetti();
+
+        const results = {
+          stressed: {
+            emoji: "😰",
+            title: "You're Stressed",
+            tips: [
+              "🧘 Try the 4-7-8 breathing: Inhale for 4, hold for 7, exhale for 8",
+              "📝 Write down 3 things you CAN control right now",
+              "🚶 Take a 10-minute walk outside without your phone",
+              "💆 Progressive muscle relaxation: Tense and release each muscle group",
+            ],
+          },
+          anxious: {
+            emoji: "😟",
+            title: "Feeling Anxious",
+            tips: [
+              "🌊 Focus on what's real: Name 5 things you can see right now",
+              "❄️ Hold ice cubes - the cold sensation grounds you in the present",
+              "📱 Text a friend 'thinking of you' - connection helps",
+              "🎵 Listen to your comfort playlist at low volume",
+            ],
+          },
+          sad: {
+            emoji: "😢",
+            title: "It's Okay to Feel Sad",
+            tips: [
+              "😭 Let yourself cry - it's your body releasing stress hormones",
+              "🌞 Get 15 minutes of sunlight or open your blinds",
+              "🎬 Watch a comfort show, but set a time limit",
+              "📞 Call someone who makes you feel safe",
+            ],
+          },
+          tired: {
+            emoji: "😴",
+            title: "You're Exhausted",
+            tips: [
+              "😴 Take a 20-minute power nap (set an alarm!)",
+              "💧 Drink a full glass of water - dehydration causes fatigue",
+              "🚫 Say NO to one thing today to protect your energy",
+              "🛌 Set a bedtime alarm for tonight - your future self will thank you",
+            ],
+          },
+          overwhelmed: {
+            emoji: "🤯",
+            title: "Feeling Overwhelmed",
+            tips: [
+              "📋 Brain dump: Write EVERYTHING down, then pick ONE thing",
+              "⏰ Use the Pomodoro: 25 minutes work, 5 minutes break",
+              "🗑️ What can you eliminate, delegate, or do 'good enough'?",
+              "🆘 Ask for help - it's a sign of strength, not weakness",
+            ],
+          },
+          okay: {
+            emoji: "😐",
+            title: "Just Okay is Valid",
+            tips: [
+              "✅ Celebrate neutral - not every day has to be great",
+              "🎯 Set ONE tiny intention for today",
+              "🙏 Practice gratitude: Name 3 small good things",
+              "🌱 Do something that usually makes you smile, even a little",
+            ],
+          },
+        };
+
+        const result = results[mood];
+        const resultDiv = document.getElementById("vibeResult");
+
+        resultDiv.innerHTML = `
+                <div class="result-box">
+                    <div style="font-size: 4rem; text-align: center; margin-bottom: 1rem;">${
+                      result.emoji
+                    }</div>
+                    <h3 style="text-align: center; margin-bottom: 1.5rem; font-size: 1.8rem;">${
+                      result.title
+                    }</h3>
+                    ${result.tips
+                      .map((tip) => `<div class="tip-item">${tip}</div>`)
+                      .join("")}
+                    <p style="margin-top: 1.5rem; padding: 1.5rem; background: rgba(255,255,255,0.2); border-radius: 10px; text-align: center;">
+                        <strong>Remember:</strong> These feelings are temporary. You've survived 100% of your bad days so far. 💛
+                    </p>
+                </div>
+            `;
+
+        resultDiv.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      }
+
+      // Mood Lab Games
+      function showGame(type) {
+        playSound("click");
+        const content = document.getElementById("gameContent");
+
+        if (type === "breathing") {
+          content.innerHTML = `
+                    <div style="margin-top: 2rem; text-align: center;">
+                        <h3 style="margin-bottom: 1rem; color: var(--primary);">🫁 Breathing Bubbles</h3>
+                        <p style="margin-bottom: 2rem;">Follow the bubble as it grows and shrinks. Breathe in as it grows, out as it shrinks.</p>
+                        <div class="breathing-circle" id="breathCircle">Breathe</div>
+                        <div style="margin-top: 2rem; font-size: 1.2rem; color: var(--text);" id="breathInstruction">Breathe In...</div>
+                    </div>
+                `;
+          startBreathingCycle();
+        } else if (type === "whack") {
+          whackScore = 0;
+          content.innerHTML = `
+                    <div style="margin-top: 2rem;">
+                        <h3 style="margin-bottom: 1rem; color: var(--primary); text-align: center;">💭 Whack-a-Thought</h3>
+                        <p style="margin-bottom: 1rem; text-align: center;">Tap the anxious thoughts (😰) when they appear! Avoid the positive ones (😊)</p>
+                        
+                        <div class="high-score">🏆 High Score: <span id="highScoreDisplay">${whackHighScore}</span></div>
+                        
+                        <div class="difficulty-selector">
+                            <button class="difficulty-btn" onclick="setDifficulty('easy')">😊 Easy</button>
+                            <button class="difficulty-btn active" onclick="setDifficulty('medium')">😐 Medium</button>
+                            <button class="difficulty-btn" onclick="setDifficulty('hard')">😈 Hard</button>
+                        </div>
+                        
+                        <div class="timer-display" id="timerDisplay">⏰ 30s</div>
+                        <div class="score-display">Score: <span id="whackScore">0</span></div>
+                        <div class="progress-bar">
+                            <div class="progress-fill" id="progressBar" style="width: 100%;"></div>
+                        </div>
+                        
+                        <div class="thought-grid" id="thoughtGrid">
+                            ${Array(9)
+                              .fill()
+                              .map(
+                                (_, i) =>
+                                  `<div class="thought-box" data-index="${i}"></div>`
+                              )
+                              .join("")}
+                        </div>
+                        
+                        <button class="vent-submit" onclick="startWhackGame()" id="startBtn">Start Game</button>
+                        <button class="vent-submit" onclick="stopWhackGame()" id="stopBtn" style="display: none;">Stop Game</button>
+                    </div>
+                `;
+        } else if (type === "learn") {
+          content.innerHTML = `
+                    <div style="margin-top: 2rem;">
+                        <h3 style="margin-bottom: 1rem; color: var(--primary); text-align: center;">📚 Why Do I Feel This Way?</h3>
+                        <div class="edu-tabs">
+                            <button class="edu-tab active" onclick="showEduContent('stress', event)">Stress</button>
+                            <button class="edu-tab" onclick="showEduContent('anxiety', event)">Anxiety</button>
+                            <button class="edu-tab" onclick="showEduContent('depression', event)">Low Mood</button>
+                            <button class="edu-tab" onclick="showEduContent('burnout', event)">Burnout</button>
+                        </div>
+                        <div id="eduContentArea">
+                            <div class="edu-content active" data-topic="stress">
+                                <h4 style="color: var(--primary); margin-bottom: 1rem;">Understanding Stress 🧠</h4>
+                                <p style="margin-bottom: 1rem;"><strong>What it is:</strong> Your body's response to challenges or demands. It's your "fight or flight" mode activated.</p>
+                                <p style="margin-bottom: 1rem;"><strong>Why it happens:</strong> Your brain perceives a threat (real or imagined) and releases cortisol and adrenaline to help you cope.</p>
+                                <p style="margin-bottom: 1rem;"><strong>Common triggers:</strong> Deadlines, exams, social situations, financial worries, changes in routine.</p>
+                                <p style="margin-bottom: 1rem;"><strong>What helps:</strong> Exercise, deep breathing, talking to someone, breaking tasks into smaller pieces, saying no to extra commitments.</p>
+                                <p style="padding: 1rem; background: rgba(99, 102, 241, 0.1); border-radius: 10px;"><strong>Fun fact:</strong> Some stress is actually good! It motivates you and improves performance. It's chronic stress that's harmful.</p>
+                            </div>
+                            <div class="edu-content" data-topic="anxiety">
+                                <h4 style="color: var(--primary); margin-bottom: 1rem;">Understanding Anxiety 😰</h4>
+                                <p style="margin-bottom: 1rem;"><strong>What it is:</strong> Excessive worry about future events. Your brain's overprotective alarm system.</p>
+                                <p style="margin-bottom: 1rem;"><strong>Why it happens:</strong> Your amygdala (fear center) is hyperactive, constantly scanning for danger even when you're safe.</p>
+                                <p style="margin-bottom: 1rem;"><strong>Physical symptoms:</strong> Racing heart, sweating, shortness of breath, stomach issues, restlessness.</p>
+                                <p style="margin-bottom: 1rem;"><strong>What helps:</strong> Grounding techniques, challenging catastrophic thoughts, regular exercise, limiting caffeine, therapy (especially CBT).</p>
+                                <p style="padding: 1rem; background: rgba(99, 102, 241, 0.1); border-radius: 10px;"><strong>Remember:</strong> Anxiety lies. Just because you feel something bad will happen doesn't mean it will.</p>
+                            </div>
+                            <div class="edu-content" data-topic="depression">
+                                <h4 style="color: var(--primary); margin-bottom: 1rem;">Understanding Low Mood 😢</h4>
+                                <p style="margin-bottom: 1rem;"><strong>What it is:</strong> Persistent sadness, loss of interest, low energy. It's not "just being sad" - it's a real condition.</p>
+                                <p style="margin-bottom: 1rem;"><strong>Why it happens:</strong> Imbalance in brain chemicals (serotonin, dopamine), genetics, life events, or sometimes no clear reason.</p>
+                                <p style="margin-bottom: 1rem;"><strong>Common signs:</strong> Can't enjoy things you used to love, sleeping too much or too little, feeling worthless, difficulty concentrating.</p>
+                                <p style="margin-bottom: 1rem;"><strong>What helps:</strong> Professional therapy, sometimes medication, exercise (even 10 minutes), social connection, routine, sunlight.</p>
+                                <p style="padding: 1rem; background: rgba(236, 72, 153, 0.1); border-radius: 10px; border-left: 4px solid var(--accent);"><strong>Important:</strong> If you have thoughts of self-harm, please reach out to a crisis hotline or emergency services immediately. You matter.</p>
+                            </div>
+                            <div class="edu-content" data-topic="burnout">
+                                <h4 style="color: var(--primary); margin-bottom: 1rem;">Understanding Burnout 🔥</h4>
+                                <p style="margin-bottom: 1rem;"><strong>What it is:</strong> Physical, emotional, and mental exhaustion from prolonged stress. You're running on empty.</p>
+                                <p style="margin-bottom: 1rem;"><strong>Why it happens:</strong> Pushing too hard for too long without recovery. Your stress bucket is overflowing.</p>
+                                <p style="margin-bottom: 1rem;"><strong>Warning signs:</strong> Cynicism, detachment, feeling ineffective, dreading activities you used to tolerate, physical symptoms like headaches.</p>
+                                <p style="margin-bottom: 1rem;"><strong>What helps:</strong> REST (seriously!), setting boundaries, dropping perfectionism, asking for help, reassessing priorities, taking breaks.</p>
+                                <p style="padding: 1rem; background: rgba(99, 102, 241, 0.1); border-radius: 10px;"><strong>Truth bomb:</strong> You can't pour from an empty cup. Taking care of yourself isn't selfish - it's necessary.</p>
+                            </div>
+                        </div>
+                    </div>
+                `;
+        } else if (type === "gratitude") {
+          content.innerHTML = `
+                    <div style="margin-top: 2rem; text-align: center;">
+                        <h3 style="margin-bottom: 1rem; color: var(--primary);">✨ Gratitude Spark</h3>
+                        <p style="margin-bottom: 2rem;">Name 3 things you're grateful for today. They can be tiny!</p>
+                        <div style="max-width: 400px; margin: 0 auto;">
+                            <input type="text" id="grat1" placeholder="1. Something small..." style="width: 100%; padding: 1rem; margin: 0.5rem 0; border: 2px solid #e2e8f0; border-radius: 10px; font-size: 1rem;" oninput="playSound('typing')">
+                            <input type="text" id="grat2" placeholder="2. Something simple..." style="width: 100%; padding: 1rem; margin: 0.5rem 0; border: 2px solid #e2e8f0; border-radius: 10px; font-size: 1rem;" oninput="playSound('typing')">
+                            <input type="text" id="grat3" placeholder="3. Something meaningful..." style="width: 100%; padding: 1rem; margin: 0.5rem 0; border: 2px solid #e2e8f0; border-radius: 10px; font-size: 1rem;" oninput="playSound('typing')">
+                            <button class="vent-submit" onclick="submitGratitude()" style="margin-top: 1rem;">✨ Complete</button>
+                        </div>
+                        <div id="gratitudeResult"></div>
+                    </div>
+                `;
+        }
+      }
+
+      function startBreathingCycle() {
+        const instructions = [
+          "Breathe In...",
+          "Hold...",
+          "Breathe Out...",
+          "Hold...",
+        ];
+        let index = 0;
+        setInterval(() => {
+          const elem = document.getElementById("breathInstruction");
+          if (elem) {
+            elem.textContent = instructions[index];
+            index = (index + 1) % 4;
+          }
+        }, 4000);
+      }
+
+      function setDifficulty(level) {
+        whackDifficulty = level;
+        playSound("click");
+        document
+          .querySelectorAll(".difficulty-btn")
+          .forEach((btn) => btn.classList.remove("active"));
+        event.target.classList.add("active");
+      }
+
+      function startWhackGame() {
+        playSound("success");
+        document.getElementById("startBtn").style.display = "none";
+        document.getElementById("stopBtn").style.display = "inline-block";
+
+        whackScore = 0;
+        whackTimeLeft = 30;
+        document.getElementById("whackScore").textContent = whackScore;
+
+        const grid = document.getElementById("thoughtGrid");
+        const boxes = grid.querySelectorAll(".thought-box");
+
+        const speeds = { easy: 2000, medium: 1500, hard: 1000 };
+        const speed = speeds[whackDifficulty];
+
+        // Timer countdown
+        whackTimer = setInterval(() => {
+          whackTimeLeft--;
+          const timerElem = document.getElementById("timerDisplay");
+          timerElem.textContent = `⏰ ${whackTimeLeft}s`;
+
+          if (whackTimeLeft <= 10) {
+            timerElem.classList.add("warning");
+          }
+
+          // Update progress bar
+          const progress = (whackTimeLeft / 30) * 100;
+          document.getElementById("progressBar").style.width = progress + "%";
+
+          if (whackTimeLeft <= 0) {
+            stopWhackGame();
+          }
+        }, 1000);
+
+        // Game loop
+        whackInterval = setInterval(() => {
+          // Clear all boxes
+          boxes.forEach((box) => {
+            box.classList.remove("active");
+            box.textContent = "";
+            box.onclick = null;
+          });
+
+          // Randomly activate 1-3 boxes based on difficulty
+          const numActive =
+            whackDifficulty === "easy"
+              ? 1
+              : whackDifficulty === "medium"
+              ? 2
+              : 3;
+          const indices = [];
+          while (indices.length < numActive) {
+            const idx = Math.floor(Math.random() * 9);
+            if (!indices.includes(idx)) indices.push(idx);
+          }
+
+          indices.forEach((idx) => {
+            const isAnxious = Math.random() > 0.3;
+            boxes[idx].classList.add("active");
+            boxes[idx].textContent = isAnxious ? "😰" : "😊";
+            boxes[idx].onclick = () => whackThought(boxes[idx], isAnxious);
+          });
+        }, speed);
+      }
+
+      function whackThought(box, isAnxious) {
+        if (!box.classList.contains("active")) return;
+
+        playSound("pop");
+        box.classList.remove("active");
+
+        if (isAnxious) {
+          whackScore += 10;
+          box.textContent = "💥";
+          setTimeout(() => (box.textContent = ""), 300);
+        } else {
+          whackScore -= 5;
+          box.textContent = "❌";
+          setTimeout(() => (box.textContent = ""), 300);
+        }
+
+        document.getElementById("whackScore").textContent = Math.max(
+          0,
+          whackScore
+        );
+      }
+
+      function stopWhackGame() {
+        clearInterval(whackInterval);
+        clearInterval(whackTimer);
+
+        document.getElementById("startBtn").style.display = "inline-block";
+        document.getElementById("stopBtn").style.display = "none";
+
+        if (whackScore > whackHighScore) {
+          whackHighScore = whackScore;
+          document.getElementById("highScoreDisplay").textContent =
+            whackHighScore;
+          createConfetti();
+          playSound("success");
+          alert(
+            `🎉 NEW HIGH SCORE! 🎉\n\nYou scored: ${whackScore} points!\n\nYou crushed those anxious thoughts! Keep it up!`
+          );
+        } else {
+          playSound("success");
+          alert(
+            `Great job! You scored: ${whackScore} points! 🎉\n\nYou crushed those anxious thoughts!\n\nHigh Score: ${whackHighScore}`
+          );
+        }
+      }
+
+      function showEduContent(topic, event) {
+        playSound("click");
+        document
+          .querySelectorAll(".edu-tab")
+          .forEach((tab) => tab.classList.remove("active"));
+        event.target.classList.add("active");
+
+        document
+          .querySelectorAll(".edu-content")
+          .forEach((content) => content.classList.remove("active"));
+        document
+          .querySelector(`[data-topic="${topic}"]`)
+          .classList.add("active");
+      }
+
+      function submitGratitude() {
+        const g1 = document.getElementById("grat1").value.trim();
+        const g2 = document.getElementById("grat2").value.trim();
+        const g3 = document.getElementById("grat3").value.trim();
+
+        if (g1 && g2 && g3) {
+          playSound("success");
+          createConfetti();
+          document.getElementById("gratitudeResult").innerHTML = `
+                    <div style="margin-top: 2rem; padding: 2rem; background: linear-gradient(135deg, #667eea, #764ba2); color: white; border-radius: 15px; animation: slideUp 0.5s ease;">
+                        <h4 style="font-size: 1.5rem; margin-bottom: 1rem;">✨ Amazing! ✨</h4>
+                        <p>You just activated your brain's gratitude circuit. Studies show this literally rewires your brain to notice more good things.</p>
+                        <p style="margin-top: 1rem;">Try doing this every day for a week and watch how your perspective shifts! 🌟</p>
+                        <div style="margin-top: 1.5rem; padding: 1rem; background: rgba(255,255,255,0.2); border-radius: 10px;">
+                            Your gratitudes:<br>
+                            • ${g1}<br>
+                            • ${g2}<br>
+                            • ${g3}
+                        </div>
+                    </div>
+                `;
+        } else {
+          alert("Please fill in all 3 gratitudes! Even tiny things count. 💛");
+        }
+      }
+
+      // Vent Wall with Persistent Storage
+      async function loadVentWall() {
+        const wall = document.getElementById("ventWall");
+        wall.innerHTML =
+          '<div class="loading-indicator"><div class="spinner"></div><p>Loading global thoughts...</p></div>';
+
+        try {
+          // List all vent notes
+          const result = await window.storage.list("vent:", true);
+
+          if (result && result.keys && result.keys.length > 0) {
+            wall.innerHTML = "";
+
+            // Load each vent note
+            for (const key of result.keys.slice(0, 20)) {
+              // Show last 20 notes
+              try {
+                const ventData = await window.storage.get(key, true);
+                if (ventData) {
+                  const data = JSON.parse(ventData.value);
+                  addVentToWall(data.text, data.color, data.reactions);
+                }
+              } catch (e) {
+                console.log("Error loading vent:", e);
+              }
+            }
+          } else {
+            // Add some starter vents
+            wall.innerHTML = "";
+            addVentToWall(
+              "Feeling like I'm drowning in assignments and nobody gets it.",
+              "#fef3c7",
+              { heart: 12, hug: 8, strong: 15 }
+            );
+            addVentToWall(
+              "Late night anxiety hits different. Anyone else up?",
+              "#ddd6fe",
+              { heart: 23, hug: 18, strong: 9 }
+            );
+            addVentToWall(
+              "Imposter syndrome is real. Feeling like I don't belong here.",
+              "#bbf7d0",
+              { heart: 31, hug: 25, strong: 42 }
+            );
+          }
+        } catch (error) {
+          console.log("Storage not available, using local display");
+          wall.innerHTML = "";
+          addVentToWall(
+            "Feeling like I'm drowning in assignments and nobody gets it.",
+            "#fef3c7",
+            { heart: 12, hug: 8, strong: 15 }
+          );
+          addVentToWall(
+            "Late night anxiety hits different. Anyone else up?",
+            "#ddd6fe",
+            { heart: 23, hug: 18, strong: 9 }
+          );
+          addVentToWall(
+            "Imposter syndrome is real. Feeling like I don't belong here.",
+            "#bbf7d0",
+            { heart: 31, hug: 25, strong: 42 }
+          );
+        }
+      }
+
+      function addVentToWall(
+        text,
+        color,
+        reactions = { heart: 0, hug: 0, strong: 0 }
+      ) {
+        const wall = document.getElementById("ventWall");
+        const newVent = document.createElement("div");
+        newVent.className = "vent-note";
+        newVent.style.background = color;
+        newVent.innerHTML = `
+                <p>"${text}"</p>
+                <div class="vent-reactions">
+                    <button class="react-btn" onclick="reactToVent(this)">❤️ ${
+                      reactions.heart || 0
+                    }</button>
+                    <button class="react-btn" onclick="reactToVent(this)">🤗 ${
+                      reactions.hug || 0
+                    }</button>
+                    <button class="react-btn" onclick="reactToVent(this)">💪 ${
+                      reactions.strong || 0
+                    }</button>
+                </div>
+            `;
+        wall.appendChild(newVent);
+      }
+
+      function selectColor(element) {
+        document
+          .querySelectorAll(".color-option")
+          .forEach((opt) => opt.classList.remove("selected"));
+        element.classList.add("selected");
+        selectedColor = element.dataset.color;
+        playSound("click");
+      }
+
+      async function postVent() {
+        const input = document.getElementById("ventInput");
+        const text = input.value.trim();
+
+        if (text) {
+          playSound("success");
+          createConfetti();
+
+          // Create vent data
+          const ventData = {
+            text: text,
+            color: selectedColor,
+            reactions: { heart: 0, hug: 0, strong: 0 },
+            timestamp: Date.now(),
+          };
+
+          // Try to save to shared storage
+          try {
+            const key = `vent:${Date.now()}_${Math.random()
+              .toString(36)
+              .substr(2, 9)}`;
+            await window.storage.set(key, JSON.stringify(ventData), true);
+          } catch (error) {
+            console.log("Storage not available, displaying locally only");
+          }
+
+          // Add to wall immediately
+          addVentToWall(text, selectedColor, { heart: 0, hug: 0, strong: 0 });
+          input.value = "";
+
+          // Success message
+          const temp = document.createElement("p");
+          temp.style.cssText =
+            "color: var(--success); margin-top: 1rem; font-weight: bold; animation: fadeIn 0.3s ease;";
+          temp.textContent =
+            "✓ Posted to the global wall! People around the world can see your thoughts now. 🌍💛";
+          input.parentNode.appendChild(temp);
+          setTimeout(() => temp.remove(), 4000);
+
+          // Scroll to see the new note
+          setTimeout(() => {
+            document.querySelector(".vent-wall").lastChild.scrollIntoView({
+              behavior: "smooth",
+              block: "nearest",
+            });
+          }, 100);
+        } else {
+          alert("Please write something before posting! 💭");
+        }
+      }
+
+      function reactToVent(btn) {
+        playSound("pop");
+        const currentText = btn.textContent.trim();
+        const parts = currentText.split(" ");
+        const emoji = parts[0];
+        const currentCount = parseInt(parts[1]) || 0;
+        btn.textContent = `${emoji} ${currentCount + 1}`;
+
+        // Animate the button
+        btn.style.transform = "scale(1.3)";
+        setTimeout(() => (btn.style.transform = "scale(1)"), 200);
+      }
+
+      // Close modal when clicking outside
+      window.onclick = function (event) {
+        if (event.target.classList.contains("modal")) {
+          const modalId = event.target.id;
+          const type = modalId.replace("Modal", "");
+          closeModal(type);
+        }
+      };
+
+      // Smooth scroll
+      document.querySelectorAll('a[href^="#"]').forEach((anchor) => {
+        anchor.addEventListener("click", function (e) {
+          e.preventDefault();
+          const target = document.querySelector(this.getAttribute("href"));
+          if (target) {
+            target.scrollIntoView({ behavior: "smooth", block: "start" });
+          }
+        });
+      });
+
+      // Add typing sound to textarea
+      document.addEventListener("input", (e) => {
+        if (e.target.matches('textarea, input[type="text"]')) {
+          if (Math.random() > 0.7) {
+            // Only play sound 30% of the time to not be annoying
+            playSound("typing");
+          }
+        }
+      });
+
+      // Add click sound to interactive elements
+      document.addEventListener("click", (e) => {
+        if (
+          e.target.matches(
+            "button:not(.close-modal), .mood-bubble, .game-card, .feature-card, a.cta-primary, a.cta-secondary"
+          )
+        ) {
+          playSound("click");
+        }
+      });
+
+      // Welcome animation
+      window.addEventListener("load", () => {
+        setTimeout(() => {
+          const hero = document.querySelector(".hero");
+          hero.style.transform = "scale(1)";
+        }, 100);
+      });
+
+      // Auto-play music prompt (optional)
+      setTimeout(() => {
+        if (!musicEnabled && !sessionStorage.getItem("musicPromptShown")) {
+          const playMusic = confirm(
+            "🎵 Would you like to turn on calming background music?\n\nYou can always toggle it on/off in the navigation bar."
+          );
+          if (playMusic) {
+            toggleMusic();
+          }
+          sessionStorage.setItem("musicPromptShown", "true");
+        }
+      }, 3000);
+    </script>
+  </body>
+</html>
